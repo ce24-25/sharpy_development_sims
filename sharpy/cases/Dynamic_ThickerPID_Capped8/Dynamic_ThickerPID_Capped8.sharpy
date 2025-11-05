@@ -1,0 +1,258 @@
+[SHARPy]
+flow = BeamLoader, AerogridLoader, StaticCoupled, AerogridPlot, BeamPlot, DynamicCoupled
+case = Dynamic_ThickerPID_Capped8
+route = ./cases//Dynamic_ThickerPID_Capped8/
+write_screen = on
+write_log = on
+save_settings = on
+log_folder = ./output/
+log_file = Dynamic_ThickerPID_Capped8.log
+[BeamLoader]
+unsteady = off
+orientation = [0.99904822 0.         0.04361939 0.        ]
+[AerogridLoader]
+unsteady = on
+aligned_grid = on
+mstar = 160
+wake_shape_generator = StraightWake
+[[wake_shape_generator_input]]
+u_inf = 34
+u_inf_direction = 1.0, 0.0, 0.0
+dt = 0.0003676470588235294
+[NonLinearStatic]
+print_info = off
+max_iterations = 150
+num_load_steps = 0
+delta_curved = 1e-05
+min_delta = 1e-05
+gravity_on = True
+gravity = 9.754
+orientation = [0.99904822 0.         0.04361939 0.        ]
+[StaticUvlm]
+rho = 1.225
+velocity_field_generator = SteadyVelocityField
+rollup_dt = 0.0003676470588235294
+print_info = on
+horseshoe = off
+num_cores = 4
+n_rollup = 0
+rollup_aic_refresh = 0
+rollup_tolerance = 0.0001
+[[velocity_field_input]]
+u_inf = 34
+u_inf_direction = [1. 0. 0.]
+[StaticCoupled]
+print_info = on
+max_iter = 200
+n_load_steps = 5
+tolerance = 1e-05
+relaxation_factor = 0.1
+aero_solver = StaticUvlm
+structural_solver = NonLinearStatic
+[[aero_solver_settings]]
+rho = 1.225
+print_info = off
+horseshoe = on
+num_cores = 4
+n_rollup = 0
+velocity_field_generator = SteadyVelocityField
+vortex_radius = 1e-09
+[[[velocity_field_input]]]
+u_inf = 34
+u_inf_direction = [1. 0. 0.]
+[[structural_solver_settings]]
+print_info = off
+max_iterations = 200
+num_load_steps = 5
+delta_curved = 1e-06
+min_delta = 1e-08
+gravity = 9.81
+[LinearUvlm]
+dt = 0.0003676470588235294
+integr_order = 2
+density = 1.225
+remove_predictor = True
+use_sparse = True
+[[ScalingDict]]
+length = 1.0
+speed = 1.0
+density = 1.0
+[DynamicCoupled]
+print_info = on
+structural_substeps = 10
+dynamic_relaxation = on
+cleanup_previous_solution = on
+structural_solver = NonLinearDynamicPrescribedStep
+aero_solver = StepUvlm
+fsi_substeps = 200
+fsi_tolerance = 1e-06
+relaxation_factor = 0.2
+minimum_steps = 1
+relaxation_steps = 150
+final_relaxation_factor = 0.0
+n_time_steps = 10880
+dt = 0.0003676470588235294
+include_unsteady_force_contribution = True
+postprocessors = WriteVariablesTime, BeamPlot, AerogridPlot
+[[structural_solver_settings]]
+print_info = off
+max_iterations = 950
+delta_curved = 0.1
+min_delta = 1e-06
+newmark_damp = 5e-05
+gravity = 9.81
+num_steps = 10880
+dt = 0.0003676470588235294
+[[aero_solver_settings]]
+print_info = on
+num_cores = 4
+convection_scheme = 2
+velocity_field_generator = SteadyVelocityField
+rho = 1.225
+n_time_steps = 10880
+vortex_radius = 1e-09
+dt = 0.0003676470588235294
+gamma_dot_filtering = 3
+[[[velocity_field_input]]]
+u_inf = 34
+u_inf_direction = 1.0, 0.0, 0.0
+[[controller_id]]
+controller_tip = ControlSurfacePidController
+[[controller_settings]]
+[[[controller_tip]]]
+P = 0.3
+I = 0.1
+D = 0.0
+dt = 0.0003676470588235294
+N = 32
+input_type = tip_pos
+controlled_surfaces = 0, 1
+time_history_input_file = tip_vel.csv
+servo_max_rate = 10.47
+servo_bandwidth = 10.0
+enable_servo_dynamics = True
+update_frequency = 100.0
+[[postprocessors_settings]]
+[[[BeamPlot]]]
+include_rbm = on
+include_applied_forces = on
+[[[StallCheck]]]
+[[[AerogridPlot]]]
+u_inf = 34
+include_rbm = on
+include_applied_forces = on
+minus_m_star = 0
+[[[WriteVariablesTime]]]
+structure_variables = pos, psi
+structure_nodes = 16, 17, 18
+[[network_settings]]
+[DynamicUVLM]
+print_info = on
+aero_solver = StepUvlm
+n_time_steps = 10880
+dt = 0.0003676470588235294
+include_unsteady_force_contribution = on
+postprocessors = AerogridPlot,
+[[aero_solver_settings]]
+print_info = on
+horseshoe = False
+num_cores = 4
+n_rollup = 100
+convection_scheme = 0
+rollup_dt = 0.0003676470588235294
+rollup_aic_refresh = 1
+rollup_tolerance = 0.0001
+velocity_field_generator = SteadyVelocityField
+rho = 1.225
+n_time_steps = 10880
+dt = 0.0003676470588235294
+gamma_dot_filtering = 3
+[[[velocity_field_input]]]
+u_inf = 34
+u_inf_direction = 1.0, 0.0, 0.0
+[[postprocessors_settings]]
+[[[AerogridPlot]]]
+u_inf = 34
+include_rbm = off
+include_applied_forces = on
+minus_m_star = 0
+[AerogridPlot]
+include_rbm = off
+include_applied_forces = on
+minus_m_star = 0
+[AeroForcesCalculator]
+write_text_file = on
+text_file_name = Dynamic_ThickerPID_Capped8_aeroforces.csv
+screen_output = on
+unsteady = off
+[BeamPlot]
+include_rbm = off
+include_applied_forces = on
+[SaveData]
+save_linear = True
+[Modal]
+print_info = True
+use_undamped_modes = True
+NumLambda = 20
+rigid_body_modes = False
+write_modes_vtk = False
+print_matrices = False
+continuous_eigenvalues = off
+dt = 0.0003676470588235294
+plot_eigenvalues = False
+[LinearAssembler]
+linear_system = LinearAeroelastic
+inout_coordinates = nodes
+[[linear_system_settings]]
+track_body = False
+use_euler = False
+[[[beam_settings]]]
+modal_projection = True
+inout_coords = modes
+discrete_time = True
+newmark_damp = 5e-05
+discr_method = newmark
+dt = 0.0003676470588235294
+proj_modes = undamped
+num_modes = 20
+print_info = on
+gravity = True
+remove_dofs = ,
+[[[aero_settings]]]
+dt = 0.0003676470588235294
+integr_order = 2
+density = 1.225
+remove_predictor = True
+use_sparse = off
+gust_assembler = LeadingEdge
+[[[[ScalingDict]]]]
+length = 1
+speed = 1
+density = 1
+[AsymptoticStability]
+print_info = True
+velocity_analysis = 30, 180, 151
+[LinDynamicSim]
+dt = 0.0003676470588235294
+n_tsteps = 10880
+sys_id = LinearAeroelastic
+postprocessors = BeamPlot, AerogridPlot
+[[postprocessors_settings]]
+[[[AerogridPlot]]]
+u_inf = 34
+include_rbm = on
+include_applied_forces = on
+minus_m_star = 0
+[[[BeamPlot]]]
+include_rbm = on
+include_applied_forces = on
+[FrequencyResponse]
+compute_fom = on
+frequency_unit = k
+frequency_bounds = 0.0001, 1.0
+quick_plot = on
+[WriteVariablesTime]
+structure_variables = pos,
+structure_nodes = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16
+cleanup_old_solution = on
+[PickleData]
